@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Prototype</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom scrollbar for modern browsers */
+        .chat-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-area::-webkit-scrollbar-thumb {
+            background-color: #075E54;
+            border-radius: 10px;
+        }
+
+        /* Set font to Inter (Tailwind default) */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f0f0; /* Light background for the overall app */
+        }
+    </style>
+</head>
+<body class="bg-[#ECE5DD] min-h-screen flex items-center justify-center p-0 sm:p-4">
+
+    <!-- Main App Container - Mobile View -->
+    <div id="app" class="w-full max-w-sm h-screen sm:h-[95vh] sm:rounded-xl shadow-2xl bg-white flex flex-col overflow-hidden">
+
+        <!-- 1. HEADER (WhatsApp Green) -->
+        <header class="bg-[#075E54] text-white p-4 flex justify-between items-center shadow-md">
+            <h1 class="text-xl font-bold">WhatsApp Prototype</h1>
+            <div class="flex space-x-4">
+                <i data-lucide="camera" class="w-6 h-6"></i>
+                <i data-lucide="search" class="w-6 h-6"></i>
+                <i data-lucide="more-vertical" class="w-6 h-6"></i>
+            </div>
+        </header>
+
+        <!-- 2. TABS (Simplified to CHATS only) -->
+        <div class="bg-[#075E54] text-white">
+            <div class="flex text-sm font-semibold">
+                <button class="w-1/4 py-3 opacity-75"><i data-lucide="users" class="w-5 h-5 mx-auto"></i></button>
+                <button class="w-3/4 py-3 relative border-b-2 border-[#25D366]">
+                    CHATS
+                    <!-- We will only show one 'General' chat room -->
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. MAIN CONTENT AREA (Chats List / Active Chat) -->
+        <main id="content" class="flex-grow flex flex-col bg-[#ECE5DD] overflow-hidden">
+            <!-- Chat List View -->
+            <div id="chat-list-view" class="p-2 w-full flex-shrink-0">
+                <!-- Single Chat Item (Simplified for prototype) -->
+                <div id="general-chat-card" class="flex items-center p-3 mb-1 bg-white hover:bg-gray-100 cursor-pointer rounded-lg shadow-sm" onclick="showChatScreen()">
+                    <div class="relative">
+                        <!-- Profile Pic Placeholder -->
+                        <div class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center text-lg font-bold text-white">G</div>
+                        <span class="absolute bottom-0 right-0 block h-3 w-3 rounded-full ring-2 ring-white bg-[#25D366]"></span>
+                    </div>
+                    <div class="ml-4 flex-grow border-b border-gray-200 py-1">
+                        <div class="flex justify-between items-center">
+                            <p class="text-base font-semibold text-gray-800">General Chat Room</p>
+                            <p class="text-xs text-gray-500" id="last-message-time">Now</p>
+                        </div>
+                        <p class="text-sm text-gray-600 truncate" id="last-message-text">Tap to join the conversation...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Chat Screen (Initially Hidden) -->
+            <div id="chat-screen" class="hidden flex flex-col flex-grow bg-white">
+                
+                <!-- Chat Screen Header -->
+                <div class="bg-[#128C7E] text-white p-3 flex items-center shadow-md flex-shrink-0">
+                    <button onclick="showChatList()" class="mr-3 p-1 rounded-full hover:bg-black/10">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <div class="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center text-sm font-bold text-white mr-3">G</div>
+                    <div class="flex-grow">
+                        <p class="font-semibold leading-tight">General Chat</p>
+                        <p class="text-xs opacity-75 leading-tight" id="user-id-display">Your ID: Loading...</p>
+                    </div>
+                    <i data-lucide="video" class="w-5 h-5 mr-3"></i>
+                    <i data-lucide="phone" class="w-5 h-5 mr-3"></i>
+                    <i data-lucide="more-vertical" class="w-5 h-5"></i>
+                </div>
+
+                <!-- Message Display Area -->
+                <div id="message-container" class="chat-area flex-grow overflow-y-auto p-3 space-y-3">
+                    <!-- Messages will be injected here -->
+                    <div class="text-center text-gray-500 text-sm mt-4">Welcome to the prototype! Say hello.</div>
+                </div>
+
+                <!-- Message Input Footer -->
+                <div class="p-3 bg-gray-50 flex items-center flex-shrink-0">
+                    <i data-lucide="smile" class="text-gray-500 w-6 h-6 mr-2 cursor-pointer"></i>
+                    <input type="text" id="message-input" placeholder="Type a message..." class="flex-grow p-3 text-sm bg-white border border-gray-300 rounded-full focus:outline-none focus:ring-1 focus:ring-[#128C7E] transition duration-150 shadow-inner">
+                    <i data-lucide="paperclip" class="text-gray-500 w-6 h-6 mx-2 cursor-pointer"></i>
+                    <button id="send-button" class="bg-[#128C7E] p-2 ml-2 rounded-full shadow-lg hover:bg-[#075E54] transition duration-150">
+                        <i data-lucide="send" class="text-white w-5 h-5 fill-white"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loading-indicator" class="absolute inset-0 bg-white/70 backdrop-blur-sm flex items-center justify-center z-20">
+                <div class="flex flex-col items-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#128C7E]"></div>
+                    <p class="mt-4 text-sm text-gray-600">Connecting to Firebase...</p>
+                </div>
+            </div>
+            
+        </main>
+    </div>
+
+    <!-- Firebase SDK Imports -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, addDoc, onSnapshot, collection, query, serverTimestamp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global variables provided by the environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Initialize Firebase
+        let app;
+        let db;
+        let auth;
+        let userId = null;
+        let userName = null;
+        const CHAT_COLLECTION_PATH = `/artifacts/${appId}/public/data/whatsapp_messages`;
+        
+        // --- Utility Functions ---
+
+        // Generates a random fun nickname + last 4 of ID
+        const generateUserName = (uid) => {
+            const nicknames = ["Ninja", "Coder", "Wiz", "Pixel", "Hawk", "Gemini", "Atlas", "Echo"];
+            const randomNickname = nicknames[Math.floor(Math.random() * nicknames.length)];
+            const lastFour = uid.slice(-4);
+            return `${randomNickname}-${lastFour}`;
+        };
+        
+        // Formats Firestore Timestamp to HH:MM
+        const formatTime = (timestamp) => {
+            if (!timestamp) return '...';
+            const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        };
+
+        // Renders a single message bubble
+        const renderMessage = (message) => {
+            const isMe = message.senderId === userId;
+            const alignClass = isMe ? 'justify-end' : 'justify-start';
+            const bubbleClass = isMe ? 'bg-[#D9FDD3] rounded-br-none' : 'bg-white rounded-bl-none';
+            const nameColor = isMe ? 'text-[#075E54]' : 'text-[#128C7E]';
+
+            return `
+                <div class="flex ${alignClass}">
+                    <div class="max-w-[75%] p-2 rounded-xl shadow-sm ${bubbleClass}">
+                        <p class="text-xs font-semibold ${nameColor} mb-0.5">${message.senderName}</p>
+                        <p class="text-sm text-gray-900">${message.text}</p>
+                        <div class="text-right text-[10px] text-gray-500 mt-1 flex items-center justify-end">
+                            <span>${formatTime(message.timestamp)}</span>
+                            ${isMe ? '<i data-lucide="check-check" class="w-3 h-3 ml-1 text-[#4FC3F7]"></i>' : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        // --- UI Functions ---
+        
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const chatListView = document.getElementById('chat-list-view');
+        const chatScreen = document.getElementById('chat-screen');
+        const messageContainer = document.getElementById('message-container');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+        const lastMessageText = document.getElementById('last-message-text');
+        const lastMessageTime = document.getElementById('last-message-time');
+        const userIdDisplay = document.getElementById('user-id-display');
+
+        // Toggle between chat list and active chat screen
+        window.showChatScreen = () => {
+            chatListView.classList.add('hidden');
+            chatScreen.classList.remove('hidden');
+            // Scroll to bottom after screen transition
+            setTimeout(() => messageContainer.scrollTop = messageContainer.scrollHeight, 100);
+            lucide.createIcons(); // Re-render icons after DOM change
+        };
+
+        window.showChatList = () => {
+            chatListView.classList.remove('hidden');
+            chatScreen.classList.add('hidden');
+            lucide.createIcons(); // Re-render icons after DOM change
+        };
+        
+        const setLoading = (isLoading) => {
+            if (isLoading) {
+                loadingIndicator.classList.remove('hidden');
+            } else {
+                loadingIndicator.classList.add('hidden');
+            }
+        };
+
+
+        // --- Firebase/App Initialization ---
+
+        const initFirebase = async () => {
+            setLoading(true);
+            try {
+                // Initialize services
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                setLogLevel('debug'); // Enable detailed console logging for Firestore
+
+                // Authenticate user
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // Wait for auth state to stabilize
+                await new Promise(resolve => {
+                    const unsubscribe = onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            userId = user.uid;
+                            // Set a unique, persistent name for this user
+                            userName = generateUserName(userId);
+                            userIdDisplay.textContent = `Your ID: ${userId.slice(0, 4)}...${userId.slice(-4)}`;
+                            console.log("Authenticated User ID:", userId, "Name:", userName);
+                        } else {
+                            // Should not happen if signInAnonymously/CustomToken works, but good practice.
+                            userId = crypto.randomUUID();
+                            userName = generateUserName(userId);
+                            userIdDisplay.textContent = `Your ID: (Anon) ${userId.slice(0, 4)}...`;
+                        }
+                        unsubscribe();
+                        resolve();
+                    });
+                });
+
+                startChatListener();
+                
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                alert("Error connecting to the chat service. Check the console for details.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+
+        // --- Chat Logic ---
+
+        const startChatListener = () => {
+            if (!db || !userId) return;
+
+            const chatQuery = query(collection(db, CHAT_COLLECTION_PATH));
+            
+            // Listen for real-time updates
+            onSnapshot(chatQuery, (snapshot) => {
+                let messages = [];
+                snapshot.forEach(doc => {
+                    messages.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Sort messages by timestamp (since Firestore queries don't use orderBy for simplicity)
+                messages.sort((a, b) => {
+                    // Handle serverTimestamp pending state
+                    const timeA = a.timestamp ? a.timestamp.toMillis() : 0; 
+                    const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
+                    return timeA - timeB;
+                });
+                
+                renderMessages(messages);
+            }, (error) => {
+                console.error("Error listening to chat:", error);
+            });
+        };
+
+        const renderMessages = (messages) => {
+            messageContainer.innerHTML = ''; // Clear existing messages
+            const fragment = document.createDocumentFragment();
+
+            messages.forEach(message => {
+                const messageElement = document.createElement('div');
+                messageElement.innerHTML = renderMessage(message);
+                fragment.appendChild(messageElement.firstChild);
+            });
+
+            messageContainer.appendChild(fragment);
+
+            // Update chat list summary
+            if (messages.length > 0) {
+                const lastMessage = messages[messages.length - 1];
+                lastMessageText.textContent = `${lastMessage.senderName}: ${lastMessage.text}`;
+                lastMessageTime.textContent = formatTime(lastMessage.timestamp);
+            }
+
+            // Scroll to the bottom of the chat after new messages arrive
+            messageContainer.scrollTop = messageContainer.scrollHeight;
+            lucide.createIcons(); // Render checkmark icons, etc.
+        };
+
+        const sendMessage = async () => {
+            const text = messageInput.value.trim();
+            if (!text || !userId || !userName) return;
+
+            try {
+                // The messages are stored in a public subcollection accessible by all users
+                await addDoc(collection(db, CHAT_COLLECTION_PATH), {
+                    text: text,
+                    senderId: userId,
+                    senderName: userName,
+                    timestamp: serverTimestamp() // Use server timestamp for accurate ordering
+                });
+
+                messageInput.value = ''; // Clear input field
+            } catch (error) {
+                console.error("Error sending message:", error);
+                // Use a visible message box instead of alert
+                // (Simplified here as a console error, but in a full app, a toast would appear)
+            }
+        };
+        
+        // --- Event Listeners ---
+
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Start the application
+        initFirebase();
+        
+        // Initial icon rendering for the header/tabs
+        window.onload = () => {
+            lucide.createIcons();
+        };
+
+    </script>
+</body>
+</html>
+
+  
